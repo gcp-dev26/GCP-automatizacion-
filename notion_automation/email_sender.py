@@ -266,6 +266,21 @@ def _mes_nombre(periodo: str) -> str:
     return ""
 
 
+def asunto_f29(periodo: str, nombre: str) -> str:
+    """Asunto del correo F29: 'Resumen impuestos <Mes> - <Empresa>'.
+    El nombre de la empresa evita que Gmail/Outlook agrupen en una sola
+    conversación los correos de distintas empresas que llegan a la misma
+    casilla (14-dic-2026). Sin nombre o sin mes, se omite esa parte."""
+    partes = [ASUNTO_BASE]
+    mes_nombre = _mes_nombre(periodo)
+    if mes_nombre:
+        partes[0] = f"{ASUNTO_BASE} {mes_nombre}"
+    nombre = (nombre or "").strip()
+    if nombre:
+        partes.append(nombre)
+    return " - ".join(partes)
+
+
 def _variantes(monto_str: str, periodo: str) -> tuple[str, str]:
     try:
         n = float(monto_str)
@@ -621,12 +636,8 @@ def enviar(
             cuenta=cuenta,
         )
 
-    # Asunto: si se pasa explícito, usarlo; si no, dinámico por mes (F29).
-    if asunto:
-        asunto_final = asunto
-    else:
-        mes_nombre = _mes_nombre(mes)
-        asunto_final = f"{ASUNTO_BASE} {mes_nombre}" if mes_nombre else ASUNTO_BASE
+    # Asunto: si se pasa explícito, usarlo; si no, el del F29 (mes + empresa).
+    asunto_final = asunto or asunto_f29(mes, nombre)
 
     # Descargar adjuntos (PDFs de la columna "Adjuntos" de Notion), con tope de tamano.
     adjuntos_bin = _descargar_adjuntos(adjuntos)

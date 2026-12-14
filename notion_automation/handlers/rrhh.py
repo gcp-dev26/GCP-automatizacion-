@@ -120,7 +120,9 @@ def procesar(page_id: str) -> dict:
         alertas.avisar_fallo_asesor(nombre_asesor, nombre, "", motivo, flujo="rrhh", page_id=page_id)
         return {"ok": False, "motivo": motivo}
 
-    asunto = f"Imposiciones {mes}- {nombre}"
+    # Mes + empresa en el asunto: cada empresa llega como conversación aparte
+    # aunque varias compartan casilla (ver email_sender.asunto_f29).
+    asunto = f"Imposiciones {mes} - {nombre}"
 
     try:
         remitente = es.enviar(

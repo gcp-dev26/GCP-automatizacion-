@@ -1038,3 +1038,17 @@ corriente en pesos N° 70839202, RUT 78.456.673-0), no a la Santander de Inverso
 - **Honorarios:** el recuadro de honorarios de esos clientes muestra la cuenta BCI, nunca la Santander.
 - Resto de las categorías: sin cambios. El log del envío incluye `cuenta=gcp|patrimonio`.
 - Tests: `tests/test_f29_cuenta_patrimonio.py`.
+
+---
+
+## Cambio 14-dic-2026 — nombre de la empresa en el asunto (F29 y RRHH)
+
+**Problema:** hay personas que reciben correos de varias empresas en la misma casilla. Gmail y Outlook
+agrupan en una sola conversación los correos del mismo remitente con el mismo asunto; con
+`Resumen impuestos Noviembre` para todas las empresas, el cliente veía solo el último.
+
+**Arreglo:** el asunto lleva el nombre de la empresa, así cada correo llega como conversación aparte.
+- F29: `Resumen impuestos <Mes> - <Empresa>` (`email_sender.asunto_f29`). Sin nombre, queda como antes.
+- RRHH: `Imposiciones <Mes Año> - <Empresa>` (ya incluía la empresa; solo se normalizó el separador,
+  antes `Imposiciones Noviembre 2026- EMPRESA`).
+- Tests: `tests/test_asunto_con_empresa.py`.
